@@ -1,0 +1,22 @@
+
+# Python
+__pycache__/
+*.pyc
+venv/
+env/
+
+# Environment variables and secrets
+.env
+
+# Database and local data
+*.db
+*.sqlite
+*.sqlite3
+instance/*
+
+# Generated QR codes
+*.png
+
+# IDE
+.vscode/
+.env

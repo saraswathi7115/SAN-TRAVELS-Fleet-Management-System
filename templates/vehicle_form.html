@@ -1,0 +1,351 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+{% if vehicle %}Edit Vehicle{% else %}Add Vehicle{% endif %} | SAN TRAVELS
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<style>
+    .customer-form-page {
+        max-width: 1000px;
+        margin: auto;
+        padding: 30px 38px;
+    }
+
+    .form-panel {
+        background: white;
+        border: 1px solid #eaedf4;
+        border-radius: 13px;
+        padding: 28px;
+        box-shadow: 0 8px 28px rgba(23, 35, 62, .045);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group.full {
+        grid-column: span 2;
+    }
+
+    .form-group label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #46536c;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e3e7ef;
+        border-radius: 8px;
+        font: 13px 'DM Sans', sans-serif;
+        color: #17233e;
+        background: white;
+    }
+
+    .form-group textarea {
+        min-height: 85px;
+        resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #315ce8;
+        box-shadow: 0 0 0 3px #315ce815;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #edf0f6;
+    }
+
+    .btn.secondary {
+        background: #f0f2f7;
+        color: #46536c;
+    }
+
+    @media (max-width: 650px) {
+        .customer-form-page {
+            padding: 20px 14px;
+        }
+
+        .form-panel {
+            padding: 18px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full {
+            grid-column: span 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="sidebar">
+
+    <a href="{{ url_for('auth.dashboard') }}" class="brand">
+        <span class="brand-mark">ST</span>
+        <span>
+            SAN TRAVELS
+            <small>FLEET MANAGEMENT</small>
+        </span>
+    </a>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav>
+        <a href="{{ url_for('auth.dashboard') }}" class="nav-link">
+            <span>▦</span><span>Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('vehicles.index') }}" class="nav-link">
+            <span>▣</span><span>Vehicles</span>
+        </a>
+
+        <a href="{{ url_for('drivers.list_drivers') }}" class="nav-link">
+            <span>♙</span><span>Drivers</span>
+        </a>
+
+        <a href="{{ url_for('customers.list_customers') }}" class="nav-link">
+            <span>♧</span><span>Customers</span>
+        </a>
+    </nav>
+
+    <div class="nav-label">OPERATIONS</div>
+
+    <nav>
+        <a href="#" class="nav-link"><span>▤</span><span>Trip Sheets</span></a>
+        <a href="#" class="nav-link"><span>₹</span><span>Expenses</span></a>
+        <a href="#" class="nav-link"><span>▧</span><span>Reports</span></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="user-chip">
+            <div class="avatar">A</div>
+            <div>
+                <b>Administrator</b>
+                <small>{{ current_user.email }}</small>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="logout">↪ &nbsp; Log out</button>
+        </form>
+    </div>
+
+</div>
+
+
+<div class="main">
+
+    <header class="topbar">
+        <div>
+            <div class="eyebrow">SAN TRAVELS / MANAGEMENT</div>
+            <div class="top-title">
+                {% if vehicle %}Edit Vehicle{% else %}Add Vehicle{% endif %}
+            </div>
+        </div>
+
+        <div class="top-right">
+            <span class="live-dot"></span>
+            System Active
+        </div>
+    </header>
+
+
+    <main class="customer-form-page">
+
+        <section class="welcome-row">
+            <div>
+                <div class="eyebrow">VEHICLE DIRECTORY</div>
+                <h1>
+                    {% if vehicle %}Update Vehicle{% else %}New Vehicle{% endif %}
+                </h1>
+                <p class="muted">
+                    Enter the vehicle details below.
+                </p>
+            </div>
+        </section>
+
+
+        <section class="form-panel">
+
+            <form method="POST">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="vehicle_number">Vehicle Number *</label>
+
+                        <input
+                            type="text"
+                            id="vehicle_number"
+                            name="vehicle_number"
+                            value="{{ vehicle.vehicle_number if vehicle else '' }}"
+                            placeholder="Enter vehicle number"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="vehicle_type">Vehicle Type *</label>
+
+                        <select id="vehicle_type" name="vehicle_type" required>
+                            <option value="">Select vehicle type</option>
+
+                            {% for item in ['Car', 'SUV', 'Van', 'Bus', 'Tempo Traveller', 'Other'] %}
+                            <option value="{{ item }}"
+                                {% if vehicle and vehicle.vehicle_type == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="make_model">Make / Model</label>
+
+                        <input
+                            type="text"
+                            id="make_model"
+                            name="make_model"
+                            value="{{ vehicle.make_model if vehicle else '' }}"
+                            placeholder="Enter make and model"
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="seating_capacity">Seating Capacity *</label>
+
+                        <input
+                            type="number"
+                            id="seating_capacity"
+                            name="seating_capacity"
+                            value="{{ vehicle.seating_capacity if vehicle else '' }}"
+                            placeholder="Enter seating capacity"
+                            min="1"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="fuel_type">Fuel Type</label>
+
+                        <select id="fuel_type" name="fuel_type">
+                            <option value="">Select fuel type</option>
+
+                            {% for item in ['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'] %}
+                            <option value="{{ item }}"
+                                {% if vehicle and vehicle.fuel_type == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="status">Status *</label>
+
+                        <select id="status" name="status" required>
+                            {% for item in ['Active', 'Inactive', 'Under Maintenance'] %}
+                            <option value="{{ item }}"
+                                {% if vehicle and vehicle.status == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="registration_expiry">Registration Expiry</label>
+
+                        <input
+                            type="date"
+                            id="registration_expiry"
+                            name="registration_expiry"
+                            value="{{ vehicle.registration_expiry.strftime('%Y-%m-%d') if vehicle and vehicle.registration_expiry else '' }}"
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="insurance_expiry">Insurance Expiry</label>
+
+                        <input
+                            type="date"
+                            id="insurance_expiry"
+                            name="insurance_expiry"
+                            value="{{ vehicle.insurance_expiry.strftime('%Y-%m-%d') if vehicle and vehicle.insurance_expiry else '' }}"
+                        >
+                    </div>
+
+
+                    <div class="form-group full">
+                        <label for="notes">Additional Notes</label>
+
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            placeholder="Any additional information..."
+                        >{{ vehicle.notes if vehicle else '' }}</textarea>
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <a href="{{ url_for('vehicles.index') }}"
+                       class="btn secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn primary">
+                        {% if vehicle %}Update Vehicle{% else %}Save Vehicle{% endif %}
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
